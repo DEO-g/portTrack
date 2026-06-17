@@ -17,7 +17,11 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        if (auth()->user()->role !== $role) {
+        $user = auth()->user();
+
+        if ($role === 'admin' && !$user->isAdmin()) {
+            abort(403, 'Accès refusé');
+        } elseif ($role !== 'admin' && !$user->hasPermission($role)) {
             abort(403, 'Accès refusé');
         }
 

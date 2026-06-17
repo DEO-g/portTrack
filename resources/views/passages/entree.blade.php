@@ -46,16 +46,25 @@
                 </select>
             </label>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block">
+                <span class="text-lg font-medium text-white">IMEI Balise GPS</span>
+                <input type="text" name="imei_balise" value="{{ old('imei_balise') }}" required
+                       class="mt-1 w-full px-4 py-3 text-lg rounded-xl bg-black/40 border border-white/30 text-white focus:ring-2 focus:ring-blue-400">
+                @error('imei_balise')
+                    <span class="text-red-500 text-sm font-bold mt-1 block">{{ $message }}</span>
+                @enderror
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 opacity-75">
                 <label class="block">
-                    <span class="text-lg font-medium text-white">Date</span>
-                    <input type="date" name="date_entree" value="{{ old('date_entree', date('Y-m-d')) }}" required
-                           class="mt-1 w-full px-4 py-3 text-lg rounded-xl bg-black/40 border border-white/30 text-white focus:ring-2 focus:ring-blue-400" style="color-scheme:dark;">
+                    <span class="text-lg font-medium text-white">Date (Automatique)</span>
+                    <input type="date" value="{{ date('Y-m-d') }}" readonly disabled
+                           class="mt-1 w-full px-4 py-3 text-lg rounded-xl bg-black/40 border border-white/30 text-white cursor-not-allowed">
                 </label>
                 <label class="block">
-                    <span class="text-lg font-medium text-white">Heure</span>
-                    <input type="time" name="heure_entree" value="{{ old('heure_entree', date('H:i')) }}" required
-                           class="mt-1 w-full px-4 py-3 text-lg rounded-xl bg-black/40 border border-white/30 text-white focus:ring-2 focus:ring-blue-400" style="color-scheme:dark;">
+                    <span class="text-lg font-medium text-white">Heure (Automatique)</span>
+                    <input type="time" value="{{ date('H:i') }}" readonly disabled
+                           class="mt-1 w-full px-4 py-3 text-lg rounded-xl bg-black/40 border border-white/30 text-white cursor-not-allowed">
                 </label>
             </div>
         </fieldset>
@@ -67,4 +76,39 @@
         </button>
     </form>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const matriculeInput = document.querySelector('input[name="immatriculation"]');
+    const nomInput = document.querySelector('input[name="nom"]');
+    const telInput = document.querySelector('input[name="telephone"]');
+    const motifSelect = document.querySelector('select[name="motif"]');
+    
+    matriculeInput.addEventListener('blur', function() {
+        const matricule = this.value.trim();
+        if(matricule) {
+            fetch(`/api/creneaux/${matricule}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if(response.ok) return response.json();
+                throw new Error('Not found');
+            })
+            .then(data => {
+                if(data) {
+                    nomInput.value = data.nom_chauffeur || '';
+                    telInput.value = data.telephone || '';
+                    if(data.motif) {
+                        motifSelect.value = data.motif;
+                    }
+                }
+            })
+            .catch(error => console.log('Aucun créneau trouvé.'));
+        }
+    });
+});
+</script>
 </x-app-layout>

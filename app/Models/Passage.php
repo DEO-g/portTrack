@@ -19,7 +19,8 @@ class Passage extends Model
         'heure_entree',
         'heure_sortie',
         'duree_minutes',
-        'date_passage'
+        'date_passage',
+        'imei_balise'
     ];
 
     public function camion()

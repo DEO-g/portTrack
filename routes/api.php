@@ -16,4 +16,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+
+    Route::get('/camions-presents', [App\Http\Controllers\CamionsPresentController::class, 'apiIndex']);
+
+    // GPS & Cartographie
+    Route::get('/gps/positions', [App\Http\Controllers\CartoController::class, 'getPositions']);
+    
+    // Statistiques
+    Route::get('/stats/flux', [App\Http\Controllers\StatsController::class, 'flux']);
+    Route::get('/stats/motifs', [App\Http\Controllers\StatsController::class, 'motifs']);
+    Route::get('/stats/sejour', [App\Http\Controllers\StatsController::class, 'sejour']);
 });

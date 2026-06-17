@@ -21,7 +21,7 @@
     </section>
 
     {{-- Liste des camions (non cliquable) --}}
-    <section class="w-full max-w-5xl bg-black/50 backdrop-blur-md rounded-xl border border-white/20 overflow-hidden">
+    <section class="w-full max-w-5xl bg-black/50 backdrop-blur-md rounded-xl border border-white/20 overflow-hidden" x-show="q.trim() !== ''" x-cloak>
         <table class="w-full text-left text-white">
             <thead class="bg-black/60 text-sm uppercase tracking-wide text-gray-300">
                 <tr>
@@ -43,7 +43,7 @@
                             ($passage->motif ?? '')
                         );
                     @endphp
-                    <tr class="select-none cursor-default" x-show="q.trim() === '' || '{{ $haystack }}'.includes(q.toLowerCase().trim())">
+                    <tr class="select-none cursor-default" x-show="q.trim() !== '' && '{{ $haystack }}'.includes(q.toLowerCase().trim())" x-cloak>
                         <td class="px-4 py-3 font-medium">{{ $passage->camion->chauffeur->nom }} {{ $passage->camion->chauffeur->prenom }}</td>
                         <td class="px-4 py-3">{{ $passage->camion->chauffeur->telephone }}</td>
                         <td class="px-4 py-3 text-blue-300 font-semibold">{{ $passage->camion->immatriculation }}</td>

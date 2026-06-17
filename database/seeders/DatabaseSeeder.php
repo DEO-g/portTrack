@@ -15,28 +15,43 @@ class DatabaseSeeder extends Seeder
     {
         $verifiedAt = now();
 
-        User::create([
-            'name' => 'Administrateur PAC',
-            'email' => 'admin@porttrack.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-            'email_verified_at' => $verifiedAt,
-        ]);
+        User::updateOrCreate(
+            ['email' => 'admin@porttrack.com'],
+            [
+                'name' => 'Administrateur PAC',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'email_verified_at' => $verifiedAt,
+            ]
+        );
 
-        User::create([
-            'name' => 'Agent Sécurité 1',
-            'email' => 'agent1@porttrack.com',
-            'password' => Hash::make('password'),
-            'role' => 'agent',
-            'email_verified_at' => $verifiedAt,
-        ]);
+        User::updateOrCreate(
+            ['email' => 'agent1@porttrack.com'],
+            [
+                'name' => 'Agent Sécurité 1',
+                'password' => Hash::make('password'),
+                'role' => 'agent',
+                'email_verified_at' => $verifiedAt,
+            ]
+        );
 
-        User::create([
-            'name' => 'Agent Sécurité 2',
-            'email' => 'agent2@porttrack.com',
-            'password' => Hash::make('password'),
-            'role' => 'agent',
-            'email_verified_at' => $verifiedAt,
-        ]);
+        User::updateOrCreate(
+            ['email' => 'agent2@porttrack.com'],
+            [
+                'name' => 'Agent Sécurité 2',
+                'password' => Hash::make('password'),
+                'role' => 'agent',
+                'email_verified_at' => $verifiedAt,
+            ]
+        );
+
+        // Création de 5 balises GPS de test pour le projet
+        $balisesImeis = ['GPS-1001', 'GPS-1002', 'GPS-1003', 'GPS-1004', 'GPS-1005'];
+        foreach ($balisesImeis as $imei) {
+            \App\Models\BaliseGps::updateOrCreate(
+                ['imei' => $imei],
+                ['statut' => 'disponible']
+            );
+        }
     }
 }

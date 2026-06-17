@@ -59,16 +59,30 @@
                class="text-lg font-semibold py-3 px-4 rounded-lg hover:bg-white/10 {{ request()->routeIs('dashboard') ? 'bg-blue-600/40' : '' }}">
                 Accueil
             </a>
-            @if(auth()->user()->isAdmin())
+            @if(auth()->user()->hasPermission('voir dashbord'))
+            <a href="{{ route('admin.dashboard') }}" @click="menuOpen = false"
+               class="text-lg font-semibold py-3 px-4 rounded-lg hover:bg-white/10 {{ request()->routeIs('admin.dashboard') ? 'bg-blue-600/40' : '' }}">
+                Dashboard
+            </a>
+            @endif
+            @if(auth()->user()->hasPermission('voir activictés'))
             <a href="{{ route('admin.activities') }}" @click="menuOpen = false"
-               class="text-lg font-semibold py-3 px-4 rounded-lg hover:bg-white/10 {{ request()->routeIs('admin.*') ? 'bg-blue-600/40' : '' }}">
+               class="text-lg font-semibold py-3 px-4 rounded-lg hover:bg-white/10 {{ request()->routeIs('admin.activities') ? 'bg-blue-600/40' : '' }}">
                 Voir activités
             </a>
             @endif
-            <a href="{{ route('graphe') }}" @click="menuOpen = false"
-               class="text-lg font-semibold py-3 px-4 rounded-lg hover:bg-white/10 {{ request()->routeIs('graphe') ? 'bg-blue-600/40' : '' }}">
-                Graphe
+            @if(auth()->user()->hasPermission('voir cartographie'))
+            <a href="{{ route('admin.cartographie') }}" @click="menuOpen = false"
+               class="text-lg font-semibold py-3 px-4 rounded-lg hover:bg-white/10 {{ request()->routeIs('admin.cartographie') ? 'bg-blue-600/40' : '' }}">
+                Cartographie & Stats
             </a>
+            @endif
+            @if(auth()->user()->hasPermission('voir compte'))
+            <a href="{{ route('admin.comptes') }}" @click="menuOpen = false"
+               class="text-lg font-semibold py-3 px-4 rounded-lg hover:bg-white/10 {{ request()->routeIs('admin.comptes') ? 'bg-blue-600/40' : '' }}">
+                Compte
+            </a>
+            @endif
         </div>
         <div class="px-6 py-4 border-t border-white/10">
             <p class="text-sm text-gray-400">{{ auth()->user()->name }}</p>
@@ -89,5 +103,30 @@
     <footer class="fixed bottom-0 left-0 right-0 py-3 text-center text-sm text-white/80 bg-black/50 backdrop-blur-sm border-t border-white/10 z-30">
         © {{ date('Y') }} PortTrack — Port Autonome de Cotonou. Tous droits réservés.
     </footer>
+
+    @if(auth()->check() && auth()->user()->isAdmin())
+    <script>
+        function fetchAlertesCount() {
+            fetch('/api/alertes/count', {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.getElementById('badge-alertes');
+                if (data.count > 0) {
+                    badge.textContent = data.count;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            })
+            .catch(err => console.error("Erreur alertes:", err));
+        }
+        
+        // Appel initial puis toutes les 30 secondes
+        fetchAlertesCount();
+        setInterval(fetchAlertesCount, 30000);
+    </script>
+    @endif
 </body>
 </html>
